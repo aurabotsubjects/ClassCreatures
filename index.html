@@ -61,7 +61,7 @@ body.pix #pkpts button{border-radius:0}
   <div id="bar">
     <button id="bCls" title="Switch class"></button><span class="sep"></span>
     <button data-v="class">Class</button><button data-v="rank">Rank</button><button data-v="order">Order</button><button data-v="groups">Groups</button><button data-v="room">Room</button><button data-v="bus">Bus</button><span class="sep"></span>
-    <button id="bPick">Pick 1</button><button id="bHelp"><svg width="22" height="16" viewBox="0 0 40 30" aria-hidden="true"><path d="M3 26 L1 8 L11 17 L20 3 L29 17 L39 8 L37 26 Z" fill="#ffd84a" stroke="#2b2118" stroke-width="3" stroke-linejoin="round"/><circle cx="20" cy="19" r="2.8" fill="#e8604c"/><circle cx="9" cy="21" r="2" fill="#68a8e2"/><circle cx="31" cy="21" r="2" fill="#68a8e2"/></svg>Helper of the day</button><button id="bNames">Names</button><button id="mode">&#9638; Pixel</button>
+    <button id="bPick">Pick 1</button><button id="bHelp"><svg width="22" height="16" viewBox="0 0 40 30" aria-hidden="true"><path d="M3 26 L1 8 L11 17 L20 3 L29 17 L39 8 L37 26 Z" fill="#ffd84a" stroke="#2b2118" stroke-width="3" stroke-linejoin="round"/><circle cx="20" cy="19" r="2.8" fill="#e8604c"/><circle cx="9" cy="21" r="2" fill="#68a8e2"/><circle cx="31" cy="21" r="2" fill="#68a8e2"/></svg>Helper of the day</button><button id="bRem" title="Teacher remote for a phone">&#128241; Remote</button><button id="bNames">Names</button><button id="mode">&#9638; Pixel</button>
   </div>
 </div>
 <div id="flyCrown"><svg id="flySvg" viewBox="0 0 40 30"><path d="M3 26 L1 8 L11 17 L20 3 L29 17 L39 8 L37 26 Z" fill="#ffd84a" stroke="#2b2118" stroke-width="2.6" stroke-linejoin="round"/><circle cx="20" cy="19" r="2.8" fill="#e8604c"/><circle cx="9" cy="21" r="2" fill="#68a8e2"/><circle cx="31" cy="21" r="2" fill="#68a8e2"/></svg></div>
@@ -88,10 +88,198 @@ body.pix #pkpts button{border-radius:0}
   <div class="row"><button id="cExp">Backup all</button><label><button id="cImpB" type="button">Restore backup</button><input type="file" id="cImp" accept=".json" hidden></label><span class="sp"></span><button id="cClose">Close</button></div>
 </div></div>
 
+<div id="mRem" class="ov" hidden><div class="card">
+  <h3>Teacher remote</h3><p>Scan with your phone or iPad camera, then type the password. The remote shows names and buttons only. Keep this page open on the classroom computer.</p>
+  <div style="display:flex;flex-direction:column;align-items:center;gap:6px"><div id="rmQR" style="background:#fff;padding:8px;border:2px solid #3a2c1e;border-radius:10px;min-width:236px;min-height:236px;display:flex;align-items:center;justify-content:center;font-size:13px"></div><div id="rmUrl" style="font-size:12px;word-break:break-all;text-align:center;opacity:.7"></div><b id="rmStat">Starting…</b></div>
+  <div class="row" style="margin-top:10px"><span>Password</span><input type="text" id="rmPw" maxlength="40" autocomplete="off" spellcheck="false"><button id="rmSave" class="go">Save</button></div>
+  <div class="row"><button id="rmDef">Reset to default</button><span class="sp"></span><button id="rmClose">Close</button></div>
+</div></div>
+
 <div id="pick" hidden><canvas id="pk"></canvas><div id="pkpts" hidden><button id="pkM">−</button><span id="pkS">0</span><button id="pkP" class="go">+</button></div><div id="pkb"><button id="pkAgain" class="go">Pick again</button><button id="pkClose">Close</button></div></div>
 <script>
 (()=>{
+const RID=new URLSearchParams(location.search).get('remote');
+if(!RID)return;
+window.__RM=1;
+document.title='Teacher remote';
+const OPTS={config:{iceServers:[{urls:['stun:stun.l.google.com:19302','stun:stun1.l.google.com:19302']},{urls:'stun:stun.cloudflare.com:3478'},{urls:'stun:global.stun.twilio.com:3478'}],iceCandidatePoolSize:4}};
+const css=`html,body{margin:0;height:100%;overscroll-behavior:none}body{background:#efe6d6;font-family:"Patrick Hand","Comic Sans MS","Chalkboard SE",cursive;color:#3a2c1e;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+#R{display:flex;flex-direction:column;height:100dvh;max-width:560px;margin:0 auto}
+#R *{box-sizing:border-box}
+#R button{height:auto;font:inherit;color:#3a2c1e;border:2px solid #3a2c1e;border-radius:14px;background:#fff8e8;min-height:44px;padding:0 12px;touch-action:manipulation}
+#R button:active{transform:translateY(1px)}
+#R button.go{background:#9fdc8a}#R button.bad{background:#f4a79b}#R button.on{background:#f6d46a}
+#R input,#R select{height:auto;font:inherit;color:#3a2c1e;border:2px solid #3a2c1e;border-radius:10px;background:#fff;min-height:44px;padding:0 8px;font-size:18px}
+#top{display:flex;gap:8px;align-items:center;padding:8px 10px 4px}
+#top select{flex:1;min-width:0}
+#dot{width:14px;height:14px;border-radius:50%;background:#c0392b;border:2px solid #3a2c1e;flex:none}#dot.ok{background:#2e8b3d}
+#tabs{display:flex;gap:6px;padding:4px 10px}#tabs button{flex:1;padding:0 4px;font-size:17px}
+#pages{flex:1;min-height:0;overflow:auto;padding:6px 10px 10px;-webkit-overflow-scrolling:touch}
+#R .pg{display:none}#R .pg.on{display:block}
+#R .row{display:flex;align-items:center;gap:6px;margin:0 0 6px;flex-wrap:nowrap}
+#R .st{display:flex;align-items:center;gap:6px;background:#fbf5e8;border:2px solid #3a2c1e;border-radius:14px;padding:3px 4px 3px 10px;margin:0 0 6px;min-height:50px}
+#R .st.sel{background:#f6d46a}
+#R .st .n{flex:1;min-width:0;font-size:20px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:8px 0}
+#R .st .p{min-width:34px;text-align:center;font-size:22px;font-weight:bold}
+#R .st button{width:48px;padding:0;font-size:26px;line-height:1}
+#ab{display:flex;gap:6px;align-items:center;padding:6px 10px calc(8px + env(safe-area-inset-bottom));background:#fbf5e8;border-top:2px solid #3a2c1e}
+#ab input{width:78px;text-align:center}#ab button{flex:1;padding:0 6px;font-size:17px}
+#R .big{width:100%;min-height:64px!important;font-size:24px;margin:0 0 8px}
+#R .card{background:#fbf5e8;border:2px solid #3a2c1e;border-radius:14px;padding:12px;margin:0 0 10px;text-align:center;width:auto;max-height:none}
+#R .card .nm{font-size:34px;font-weight:bold;margin:4px 0}
+#R .clock{font-size:64px;font-weight:bold;text-align:center;margin:6px 0;font-variant-numeric:tabular-nums}
+#R .sub{opacity:.75;text-align:center;margin:0 0 8px}
+#R .grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 10px}.grid button{min-height:52px;font-size:19px}
+#R .chips{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 8px}.chips button{min-width:52px}
+#R h4{margin:12px 0 6px;font-size:18px}
+#login{display:flex;flex-direction:column;gap:12px;justify-content:center;height:100dvh;padding:20px;max-width:420px;margin:0 auto;text-align:center}
+#login h2{margin:0}#login input{text-align:center}#msg{min-height:24px;font-size:16px}
+`;
+const st0=document.createElement('style');st0.textContent=css;document.head.appendChild(st0);
+document.body.innerHTML='<div id="login"><h2>Teacher remote</h2><div>Enter the teacher password</div><input id="pw" type="password" autocomplete="off" autocapitalize="off" placeholder="Password"><button id="go" class="go" style="min-height:52px;font-size:22px">Connect</button><div id="msg"></div></div><div id="R" hidden></div>';
+const $=id=>document.getElementById(id);
+let peer,conn,pw='',S=null,recv=0,authed=false,stop=false,rt=0,sel=new Set(),tab='pts',sig='';
+try{pw=sessionStorage.getItem('cr.pw')||''}catch(e){}
+const msg=t=>{$('msg').textContent=t||''};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function loadPeer(cb){
+  if(window.Peer)return cb();
+  const u=['https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js','https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js'];let i=0;
+  const t=()=>{if(i>=u.length){msg('Cannot load the connection library. Check the internet.');return}const s=document.createElement('script');s.src=u[i++];s.onload=cb;s.onerror=t;document.head.appendChild(s)};t();
+}
+function connect(){
+  stop=false;clearTimeout(rt);msg('Connecting…');
+  loadPeer(()=>{
+    try{if(peer)peer.destroy()}catch(e){}
+    peer=new Peer(undefined,OPTS);
+    peer.on('open',()=>{
+      conn=peer.connect('critterclass-'+RID,{reliable:true});
+      conn.on('open',()=>conn.send({t:'auth',pw}));
+      conn.on('data',onData);conn.on('close',lost);conn.on('error',lost);
+    });
+    peer.on('error',e=>{if(e.type==='peer-unavailable')msg('Cannot find the classroom computer. Open the Critter app there and tap Remote.');lost()});
+    peer.on('disconnected',()=>{try{peer.reconnect()}catch(e){}});
+  });
+}
+function lost(){authed=false;dot();if(stop)return;clearTimeout(rt);rt=setTimeout(()=>{if(pw&&!stop)connect()},3000)}
+function dot(){const d=$('dot');if(d)d.className=authed?'ok':''}
+function send(o){if(conn&&conn.open)try{conn.send(o)}catch(e){}}
+function onData(m){
+  if(m.t==='auth'){
+    if(m.ok){authed=true;try{sessionStorage.setItem('cr.pw',pw)}catch(e){}$('login').hidden=true;$('R').hidden=false;if(!$('R').dataset.b)build();dot()}
+    else{stop=true;authed=false;try{sessionStorage.removeItem('cr.pw')}catch(e){}pw='';$('R').hidden=true;$('login').hidden=false;msg(m.msg||'Wrong password');try{conn.close()}catch(e){}}
+    return;
+  }
+  if(m.t==='state'&&authed){S=m.s;recv=Date.now();paint()}
+}
+$('go').onclick=()=>{pw=$('pw').value;if(!pw){msg('Type the password');return}connect()};
+$('pw').addEventListener('keydown',e=>{if(e.key==='Enter')$('go').click()});
+if(pw){connect()}
+const cmd=(c,o)=>send(Object.assign({t:'cmd',c},o||{}));
+function build(){
+  const R=$('R');R.dataset.b=1;
+  R.innerHTML=`<div id="top"><select id="cls"></select><span id="dot"></span></div>
+  <div id="tabs"><button data-t="pts">Points</button><button data-t="pick">Pick</button><button data-t="bus">Timer</button><button data-t="more">More</button></div>
+  <div id="pages">
+   <div class="pg" id="pg-pts"><div id="list"></div></div>
+   <div class="pg" id="pg-pick">
+     <div id="pickCard"></div>
+     <button class="big go" id="bPk">Pick 1 student</button>
+     <button class="big" id="bHp">\u{1F451} Helper of the day</button>
+     <div class="sub" id="hInfo"></div>
+   </div>
+   <div class="pg" id="pg-bus">
+     <div class="clock" id="clk">0:00</div><div class="sub" id="bInfo"></div>
+     <div class="row"><span style="font-size:19px">Minutes</span><input id="bm" type="number" inputmode="decimal" min="0.5" max="180" step="1" value="5" style="width:90px;text-align:center"><div class="chips" style="margin:0;flex:1;justify-content:flex-end" id="chips"></div></div>
+     <button class="big go" id="bT">Start timer</button>
+     <button class="big go" id="bW">Start stopwatch</button>
+     <div class="row"><button class="big" id="bP" style="flex:1;margin:0">Pause</button><button class="big bad" id="bC" style="flex:1;margin:0">Clear</button></div>
+   </div>
+   <div class="pg" id="pg-more">
+     <h4>Show on the big screen</h4>
+     <div class="grid" id="views"></div>
+     <h4>Order and groups</h4>
+     <button class="big" id="bO" style="min-height:52px;font-size:20px">Random order</button>
+     <div class="row"><span style="font-size:19px">Group size</span><input id="gs" type="number" inputmode="numeric" min="1" max="35" value="4" style="width:80px;text-align:center"><button class="go" id="bD" style="flex:1">Divide into groups</button></div>
+     <h4>Seating and names</h4>
+     <div class="grid"><button id="bCh">Choose desks</button><button id="bSh">Shuffle names</button></div>
+   </div>
+  </div>
+  <div id="ab"><span id="nsel" style="min-width:64px;font-size:16px">None</span><input id="av" type="number" inputmode="numeric" min="1" max="1000" value="1"><button id="aM" class="bad">− Amount</button><button id="aP" class="go">+ Amount</button></div>`;
+  $('tabs').onclick=e=>{const b=e.target.closest('button');if(b){tab=b.dataset.t;showTab()}};
+  $('cls').onchange=e=>cmd('cls',{id:e.target.value});
+  $('bPk').onclick=()=>cmd('pick');
+  $('bHp').onclick=()=>cmd('helper');
+  $('bT').onclick=()=>cmd('timer',{mins:parseFloat($('bm').value)||5});
+  $('bW').onclick=()=>cmd('watch');
+  $('bP').onclick=()=>cmd('pause');
+  $('bC').onclick=()=>cmd('clear');
+  $('chips').innerHTML=[1,2,5,10,15,20].map(n=>`<button data-n="${n}" style="min-height:40px;padding:0 8px">${n}</button>`).join('');
+  $('chips').onclick=e=>{const b=e.target.closest('button');if(b)$('bm').value=b.dataset.n};
+  $('views').innerHTML=[['class','Class'],['rank','Rank'],['order','Order'],['groups','Groups'],['room','Room'],['bus','Bus']].map(v=>`<button data-v="${v[0]}">${v[1]}</button>`).join('');
+  $('views').onclick=e=>{const b=e.target.closest('button');if(b)cmd('view',{v:b.dataset.v})};
+  $('bO').onclick=()=>cmd('order');
+  $('bD').onclick=()=>cmd('divide',{n:parseInt($('gs').value)||4});
+  $('bCh').onclick=()=>cmd('choose');
+  $('bSh').onclick=()=>{if(confirm('Shuffle which critter each student gets?'))cmd('shuf')};
+  $('list').onclick=e=>{
+    const row=e.target.closest('.st');if(!row)return;const i=+row.dataset.i,id=S.stu[i][0],b=e.target.closest('button');
+    if(b){cmd('pts',{id,d:+b.dataset.d});if(navigator.vibrate)navigator.vibrate(15);return}
+    sel.has(id)?sel.delete(id):sel.add(id);paint(true);
+  };
+  const amt=d=>{
+    const ids=[...sel].filter(id=>S.stu.some(s=>s[0]===id));if(!ids.length){alert('Tap some students first.');return}
+    const v=Math.max(1,Math.min(1000,Math.round(+$('av').value||0))),names=ids.map(id=>S.stu.find(s=>s[0]===id)[1]);
+    const who=ids.length===1?names[0]:ids.length+' students';
+    if(!confirm('Are you sure you want to '+(d>0?'add ':'subtract ')+v+' point'+(v==1?'':'s')+(d>0?' to ':' from ')+who+'?'))return;
+    cmd('amt',{ids,v:v*d});
+  };
+  $('aP').onclick=()=>amt(1);$('aM').onclick=()=>amt(-1);
+  $('nsel').onclick=()=>{if(S){sel.size?sel.clear():S.stu.forEach(s=>sel.add(s[0]));paint(true)}};
+  showTab();
+}
+function showTab(){
+  document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===tab));
+  document.querySelectorAll('.pg').forEach(p=>p.classList.toggle('on',p.id==='pg-'+tab));
+  $('ab').style.display=tab==='pts'?'flex':'none';
+}
+const fmt=s=>{s=Math.max(0,Math.floor(s));const h=Math.floor(s/3600),m=Math.floor(s%3600/60),c=s%60;return(h?h+':'+String(m).padStart(2,'0'):m)+':'+String(c).padStart(2,'0')};
+function paint(force){
+  if(!S||!$('list'))return;
+  const ids=S.stu.map(s=>s[0]).join(',')+'|'+S.stu.map(s=>s[1]).join(',');
+  if(ids!==sig||force){
+    sig=ids;[...sel].forEach(id=>{if(!S.stu.some(s=>s[0]===id))sel.delete(id)});
+    $('list').innerHTML=S.stu.length?S.stu.map((s,i)=>`<div class="st${sel.has(s[0])?' sel':''}" data-i="${i}"><span class="n">${esc(s[1])}</span><span class="p">${s[2]}</span><button class="bad" data-d="-1">−</button><button class="go" data-d="1">+</button></div>`).join(''):'<div class="sub">No students yet. Add names on the classroom computer.</div>';
+  }else{
+    const rows=$('list').children;S.stu.forEach((s,i)=>{const r=rows[i];if(r){const p=r.querySelector('.p');if(p&&p.textContent!=s[2])p.textContent=s[2]}});
+  }
+  $('nsel').textContent=sel.size?sel.size+' picked':'Pick many';
+  const cs=$('cls');if(cs.dataset.s!==JSON.stringify(S.cls)+S.cur){cs.dataset.s=JSON.stringify(S.cls)+S.cur;cs.innerHTML=S.cls.map(c=>`<option value="${esc(c.id)}"${c.id===S.cur?' selected':''}>${esc(c.name)}</option>`).join('')}
+  document.querySelectorAll('#views button').forEach(b=>b.classList.toggle('on',b.dataset.v===S.view));
+  const p=S.pick,pc=$('pickCard');
+  if(p&&p.id!==null){const s=S.stu.find(x=>x[0]===p.id);
+    const h=s?`<div class="card"><div class="sub" style="margin:0">Chosen</div><div class="nm">${esc(s[1])}</div><div class="p" style="font-size:30px;font-weight:bold">${s[2]} points</div><div class="row" style="justify-content:center;margin-top:8px"><button class="bad" data-pd="-1" style="width:90px;font-size:28px">−</button><button class="go" data-pd="1" style="width:90px;font-size:28px">+</button><button data-pe="1">Close</button></div></div>`:'';
+    if(pc.dataset.h!==h){pc.dataset.h=h;pc.innerHTML=h;pc.onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.pd)cmd('pts',{id:p.id,d:+b.dataset.pd});if(b.dataset.pe)cmd('pickEnd')}}
+  }else{const h=p?'<div class="card"><div class="nm">Choosing…</div></div>':'';if(pc.dataset.h!==h){pc.dataset.h=h;pc.innerHTML=h}}
+  const hs=S.helper!==null?S.stu.find(x=>x[0]===S.helper):null;
+  $('hInfo').textContent=(hs?'Helper today: '+hs[1]:'No helper chosen yet')+' · turn '+S.hn+' of '+S.stu.length+' this round';
+  $('bT').textContent=S.bus.m==='idle'||S.bus.d?'Start timer':'Restart timer';
+  $('bP').textContent=S.bus.m==='idle'||S.bus.d?'Pause':(S.bus.r?(S.bus.m==='timer'?'Pause':'Stop'):(S.bus.m==='timer'?'Resume':'Start'));
+  clock();
+}
+function clock(){
+  if(!S||!$('clk'))return;const b=S.bus;let e=b.e+(b.r?(Date.now()-recv)/1000:0);
+  if(b.m==='timer')e=Math.min(e,b.T);
+  $('clk').textContent=b.m==='idle'?'0:00':fmt(b.m==='timer'?b.T-e:e);
+  $('bInfo').textContent=b.m==='idle'?'Bus is parked':(b.d?'Time’s up!':(b.m==='timer'?'Timer':'Stopwatch')+(b.r?' running':' paused'))+' · '+b.n+' on the bus';
+}
+setInterval(clock,250);
+})();
+</script>
+<script>
+(()=>{
 'use strict';
+if(window.__RM)return;
 const TAU=Math.PI*2, COLS=5, ROWS=7, PS=50, INK='#2b2118';
 const cv=document.getElementById('c'), cx=cv.getContext('2d');
 let PIX=false, REG=null, LW=2.2;
@@ -1241,6 +1429,105 @@ function loop(ms){
   if(pick){pickStep(t);drawPick(t,dt,f8)}
   requestAnimationFrame(loop);
 }
+/* ---------- teacher remote (phone) ---------- */
+const RPW_KEY='critterClass.rpw',RID_KEY='critterClass.rid',RPW_DEF='JesusLovesMe3~';
+const rpw=()=>{try{return localStorage.getItem(RPW_KEY)||RPW_DEF}catch(e){return RPW_DEF}};
+const RM={peer:null,conns:[],fails:0,lock:0,last:'',tries:0};
+function ridGet(){let r='';try{r=localStorage.getItem(RID_KEY)||''}catch(e){}if(!r){r=Math.random().toString(36).slice(2,10)+Math.random().toString(36).slice(2,8);try{localStorage.setItem(RID_KEY,r)}catch(e){}}return r}
+function rmUrl(){return location.origin+location.pathname+'?remote='+ridGet()}
+function ldScript(urls,done){
+  let i=0;const t=()=>{if(i>=urls.length){done(false);return}const s=document.createElement('script');s.src=urls[i++];s.onload=()=>done(true);s.onerror=()=>{s.remove();t()};document.head.appendChild(s)};t();
+}
+function rmState(){
+  const al=D.students.slice().sort((a,b)=>a.name.localeCompare(b.name,undefined,{sensitivity:'base',numeric:true}));
+  const B=BUS,hl=(D.helped||[]).filter(id=>stuById(id)).length;
+  return{cls:G.classes.map(c=>({id:c.id,name:c.name})),cur:D.id,view,stu:al.map(s=>[s.id,s.name,s.pts||0]),
+    helper:D.helper&&stuById(D.helper)?D.helper:null,hn:hl,
+    pick:pick?{ph:pick.phase,id:pick.phase==='done'?pick.fin.id:null}:null,
+    bus:{m:B.mode,r:B.run,d:B.done,e:Math.round(B.e*10)/10,T:B.T,n:B.boarded.length}};
+}
+function rmPush(force){
+  const live=RM.conns.filter(c=>c.ok&&c.open);if(!live.length)return;
+  const s=JSON.stringify(rmState());if(!force&&s===RM.last)return;RM.last=s;
+  const o={t:'state',s:JSON.parse(s)};live.forEach(c=>{try{c.send(o)}catch(e){}});
+}
+function rmStat(){
+  const n=RM.conns.filter(c=>c.ok&&c.open).length,e=$('rmStat');if(!e)return;
+  e.textContent=!RM.peer||!RM.peer.open?'Starting\u2026 (needs internet)':(n?n+' phone'+(n>1?'s':'')+' connected':'Ready \u2013 waiting for a phone');
+  $('bRem').classList.toggle('on',n>0);
+}
+function rmCmd(m){
+  const num=v=>Math.round(+v)||0;
+  switch(m.c){
+    case 'pts':if(stuById(m.id))ptAdd(m.id,m.d>0?1:-1);break;
+    case 'amt':{const v=clamp(num(m.v),-1000,1000);if(!v||!Array.isArray(m.ids))break;
+      for(const id of m.ids.slice(0,60)){const q=stuById(id);if(!q)continue;q.pts=(q.pts||0)+v;S[q.ch].hop=.9;
+        ptPops.push({x:S[q.ch].x,y:S[q.ch].y-S[q.ch].k*80,t0:performance.now(),t:(v>0?'+':'\u2212')+Math.abs(v),c:v>0?'#2e8b3d':'#c0392b'})}
+      blip(v>0?20:4,.2);save();invalidate();buildSub();break}
+    case 'view':if(['class','rank','order','groups','room','bus'].includes(m.v))setView(m.v);break;
+    case 'pick':startPick();break;
+    case 'pickEnd':endPick();break;
+    case 'helper':pickHelper();break;
+    case 'timer':if(view!=='bus')setView('bus');BUS.mins=clamp(+m.mins||5,.2,180);busStart('timer');break;
+    case 'watch':if(view!=='bus')setView('bus');busStart('watch');break;
+    case 'pause':busPause();break;
+    case 'clear':busClear();break;
+    case 'order':if(view!=='order')setView('order');shuffleOrder();break;
+    case 'divide':if(view!=='groups')setView('groups');D.gsize=clamp(num(m.n)||4,1,35);save();divide(D.gsize);buildSub();break;
+    case 'choose':if(view!=='room')setView('room');chooseDesks();break;
+    case 'shuf':shuffleNames();break;
+    case 'cls':if(G.classes.some(c=>c.id===m.id)&&m.id!==D.id)loadClass(m.id);break;
+  }
+  rmPush(true);
+}
+function rmOnConn(c){
+  RM.conns.push(c);c.ok=false;
+  const kill=setTimeout(()=>{if(!c.ok)try{c.close()}catch(e){}},12000);
+  c.on('data',m=>{
+    if(!m||typeof m!=='object')return;
+    if(!c.ok){
+      if(m.t!=='auth')return;
+      if(Date.now()<RM.lock){c.send({t:'auth',ok:false,msg:'Too many wrong tries. Wait 30 seconds.'});return}
+      if(typeof m.pw==='string'&&m.pw===rpw()){c.ok=true;RM.fails=0;c.send({t:'auth',ok:true});rmStat();rmPush(true);try{c.send({t:'state',s:rmState()})}catch(e){}}
+      else{if(++RM.fails>=5){RM.lock=Date.now()+30000;RM.fails=0}c.send({t:'auth',ok:false,msg:'Wrong password'});setTimeout(()=>{try{c.close()}catch(e){}},400)}
+      return;
+    }
+    if(m.t==='cmd')try{rmCmd(m)}catch(e){console.warn(e)}
+  });
+  const gone=()=>{clearTimeout(kill);RM.conns=RM.conns.filter(x=>x!==c);rmStat()};
+  c.on('close',gone);c.on('error',gone);
+}
+function rmStart(){
+  if(RM.peer)return;
+  ldScript(['https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js','https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js'],ok=>{
+    if(!ok||typeof Peer==='undefined'){$('rmStat').textContent='Could not load \u2013 check the internet';return}
+    const id='critterclass-'+ridGet();
+    const p=RM.peer=new Peer(id,{config:{iceServers:[{urls:['stun:stun.l.google.com:19302','stun:stun1.l.google.com:19302']},{urls:'stun:stun.cloudflare.com:3478'},{urls:'stun:global.stun.twilio.com:3478'}],iceCandidatePoolSize:4}});
+    p.on('open',()=>{RM.tries=0;rmStat()});
+    p.on('connection',rmOnConn);
+    p.on('disconnected',()=>{try{p.reconnect()}catch(e){}});
+    p.on('error',err=>{
+      if(err.type==='unavailable-id'){try{p.destroy()}catch(e){}RM.peer=null;if(RM.tries++<4)setTimeout(rmStart,2500);else $('rmStat').textContent='Another window is using the remote. Close other Critter tabs.'}
+      else if(['network','server-error','socket-error'].includes(err.type))$('rmStat').textContent='Cannot reach the connection server. Retrying\u2026';
+    });
+  });
+}
+function rmQR(){
+  const box=$('rmQR');box.innerHTML='';const url=rmUrl();$('rmUrl').textContent=url;
+  const mk=()=>{if(typeof QRCode==='undefined'){box.textContent='(QR code unavailable offline)';return}new QRCode(box,{text:url,width:220,height:220,colorDark:'#2b2118',colorLight:'#ffffff',correctLevel:QRCode.CorrectLevel.M})};
+  if(typeof QRCode!=='undefined')mk();else ldScript(['https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js','https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js'],mk);
+}
+$('bRem').addEventListener('click',()=>{try{localStorage.setItem('critterClass.rem','1')}catch(e){}$('rmPw').value=rpw();$('mRem').hidden=false;rmStart();rmStat();rmQR()});
+$('rmClose').addEventListener('click',()=>{$('mRem').hidden=true});
+$('rmSave').addEventListener('click',()=>{
+  const v=$('rmPw').value.trim();if(v.length<4){toast('Password must be at least 4 characters');return}
+  try{localStorage.setItem(RPW_KEY,v)}catch(e){}
+  RM.conns.forEach(c=>{if(c.ok)try{c.close()}catch(e){}});toast('Password saved \u2013 phones must reconnect');
+});
+$('rmDef').addEventListener('click',()=>{try{localStorage.removeItem(RPW_KEY)}catch(e){}$('rmPw').value=RPW_DEF;RM.conns.forEach(c=>{if(c.ok)try{c.close()}catch(e){}});toast('Password reset to the default')});
+setInterval(()=>rmPush(false),450);
+try{if(localStorage.getItem('critterClass.rem')==='1')setTimeout(rmStart,1200)}catch(e){}
+
 buildSub();
 requestAnimationFrame(loop);
 if(!D.students.length&&G.classes.length===1)setTimeout(openNames,300);
