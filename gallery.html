@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Critter Sketchbook - 35 + 100 new</title>
+<title>Critter Sketchbook - 35 + 97 + 100 new</title>
 <style>
 html,body{margin:0}
 body{min-height:100vh;background-color:#efe6d6;background-image:var(--paper);font-family:"Patrick Hand","Comic Sans MS","Chalkboard SE",cursive;color:#3a2c1e;-webkit-user-select:none;user-select:none}
@@ -231,6 +231,7 @@ function hat(g,H,c0,cy,rx,ry){
     case 'shroom':g.beginPath();g.ellipse(c0,y0+5,rx*1.12,15,0,Math.PI,TAU);g.closePath();fs(g,c);
       [[-.55,-3],[.1,-8],[.6,-3.5],[-.1,0]].forEach(p=>{ell(g,c0+p[0]*rx,y0+p[1]+3,2.8,2.2);fillS(g,c2)});break;
     case 'swirl':ell(g,c0,y0+1.2,rx*.9,5.2);fs(g,c);ell(g,c0,y0-4,rx*.62,4.6);fs(g,c);ell(g,c0,y0-8.6,rx*.34,3.6);fs(g,c);ell(g,c0+.5,y0-13,2.7,2.7);fs(g,c2);break;
+    case 'helmet':{const P=()=>ell(g,c0,cy-ry*.1,rx*1.22,ry*1.16);P();strokeS(g,INK,5.4);P();strokeS(g,c,3);break}
     case 'crown':g.beginPath();g.moveTo(c0-7,y0+1);g.lineTo(c0-8,y0-7);g.lineTo(c0-3.4,y0-3.4);g.lineTo(c0,y0-9);g.lineTo(c0+3.4,y0-3.4);g.lineTo(c0+8,y0-7);g.lineTo(c0+7,y0+1);g.closePath();fs(g,c);break;
   }
 }
@@ -242,6 +243,7 @@ function extras(g,s,cx0,cy,rx,ry,t,st){
     if(N.t==='bow'){[-1,1].forEach(k=>{g.beginPath();g.moveTo(cx0,y);g.lineTo(cx0+k*7.5,y-4.4);g.lineTo(cx0+k*7.5,y+4.4);g.closePath();fs(g,N.c)});ell(g,cx0,y,2.2,2.6);fs(g,dark(N.c,.25))}
     else{ell(g,cx0,y,rx*.82,3.6);fs(g,N.c);g.beginPath();g.moveTo(cx0+rx*.28,y+1);g.lineTo(cx0+rx*.3,y+12);g.lineTo(cx0+rx*.3+7,y+10);g.lineTo(cx0+rx*.56,y+.4);g.closePath();fs(g,N.c);
       g.beginPath();g.moveTo(cx0-rx*.5,y-1.6);g.lineTo(cx0-rx*.5+3,y+4.4);strokeS(g,dark(N.c,.3),LW*.5)}}
+  if(s.glasses){const gx=rx*s.eg,ey=cy+ry*s.ey,r=s.es*2.3;[-1,1].forEach(k=>{ell(g,cx0+k*gx,ey,r,r);strokeS(g,s.glasses,LW*.85)});g.beginPath();g.moveTo(cx0-gx+r,ey);g.lineTo(cx0+gx-r,ey);strokeS(g,s.glasses,LW*.7)}
   if(s.nhorn){const y=cy+ry*(s.nhorn.y??.18);g.beginPath();g.moveTo(cx0-4.8,y+1.5);g.quadraticCurveTo(cx0,y-4,cx0+.8,y-12);g.quadraticCurveTo(cx0+3,y-3,cx0+4.8,y+1.5);g.closePath();fs(g,s.nhorn.c)}
   if(s.hat)hat(g,s.hat,cx0,cy,rx,ry);
   if(s.hands){const my=cy+ry*s.my;[-1,1].forEach(k=>{ell(g,cx0+k*3.6,my+Math.sin(t*4+k)*.5,4.4,3.4,k*.4);fs(g,s.hands)})}
@@ -270,6 +272,7 @@ function backing(g,s,c0,cy,rx,ry,t){
   if(B.fur){const N=34,P=[];for(let i=0;i<N;i++){const a=i/N*TAU,f=i%2?1.12:.96;P.push([bx+Math.cos(a)*w*f,by+Math.sin(a)*h*f])}trace(g,P,false);fs(g,B.c)}
   else if(B.fan){g.beginPath();for(let i=0;i<=24;i++){const a=Math.PI*(1+i/24),r=i%2?1:.84;g.lineTo(bx+Math.cos(a)*w*r,by+ry*.2+Math.sin(a)*h*r*1.1)}g.closePath();fs(g,B.c);
     for(let i=1;i<24;i+=2){const a=Math.PI*(1+i/24);ell(g,bx+Math.cos(a)*w*.72,by+ry*.2+Math.sin(a)*h*.8,2.2,2.6);fs(g,B.dots||'#f0d04a')}}
+  else if(B.petals){for(let i=0;i<B.n;i++){const a=i/B.n*TAU,d=rx*(B.d||1.22),pr=rx*(B.pr||.42);ell(g,bx+Math.cos(a)*d,by+Math.sin(a)*d*(ry/rx),pr,pr);fs(g,B.c)}}
   else{ell(g,bx,by,w,h);fs(g,B.c)}
   if(B.hex){g.save();ell(g,bx,by,w,h);g.clip();g.beginPath();for(let k=-2;k<=2;k++){g.moveTo(bx+k*w*.42,by-h);g.lineTo(bx+k*w*.42,by+h)}for(let k=-1;k<=1;k++){g.moveTo(bx-w,by+k*h*.5);g.lineTo(bx+w,by+k*h*.5)}strokeS(g,dark(B.c,.3),1.2);g.restore()}
   if(B.spiral){g.beginPath();for(let i=0;i<=30;i++){const u=i/30,a=u*Math.PI*5,r=w*.85*(1-u*.9);i?g.lineTo(bx+Math.cos(a)*r,by+Math.sin(a)*r*h/w):g.moveTo(bx+Math.cos(a)*r,by+Math.sin(a)*r*h/w)}strokeS(g,dark(B.c,.35),1.5)}
@@ -453,6 +456,111 @@ const NEW=[
 {n:'Ringo',c:'#a6a8b4',rx:20,ry:27,mask:{c:'#fbfbfb',w:.7,h:.55,y:0},ears:[{t:'round',c:'#8d8f9c',s:5,ax:.7,ay:-.85}],eyes:'big',es:1.6,ey:-.08,mouth:'nose',my:.3,tail:{t:'long',c:'#8d8f9c'}},
 ];
 const NB=L.length;L.push(...NEW.map((o,i)=>Object.assign({},DEF,o,{seed:NB+i+1})));
+const NEW2=[
+{n:'Bison',c:'#6a4a34',rx:26,ry:25,fuzz:.1,back:{c:'#4e3524',fur:true,w:1.05,h:1.12,y:-.18},ears:[{t:'horn',c:'#e0d2b0',s:5,ax:.62,ay:-.85},{t:'side',c:'#5a3e2a',s:4,ax:.95,ay:-.3}],mask:{c:'#8a6446',w:.55,h:.4,y:.4},mouth:'nose',mc:K,my:.42,ey:-.12,ec:'#f6eedd'},
+{n:'Shaggy',c:'#d9722c',rx:24,ry:24,fuzz:.1,ears:[{t:'horn',c:'#efe0b8',s:6,ax:.68,ay:-.7},{t:'tuft',c:'#d9722c',s:4,single:true,ay:-.97}],mouth:'nose',mc:'#f0a0a0',my:.35,ey:-.1},
+{n:'Burro',c:'#a9a3a0',rx:20,ry:27,ears:[{t:'bunny',c:'#a9a3a0',c2:'#e8d6d0',s:7,ax:.5,ay:-.9}],mask:{c:'#e6dfd8',w:.6,h:.38,y:.5},mouth:'nose',mc:'#6f6a68',my:.52,ey:-.1},
+{n:'Pinto',c:'#fbf6ee',rx:21,ry:28,spots:{c:'#a0603a',n:4,r:4},ears:[{t:'point',c:'#a0603a',s:5,ax:.55,ay:-.9},{t:'tuft',c:'#6a3c22',s:4.4,single:true,ay:-.97}],mouth:'nose',mc:'#c88a7a',my:.52,ey:-.12},
+{n:'Fleece',c:'#e8d4b4',rx:20,ry:28,fuzz:.07,ears:[{t:'point',c:'#d8c09a',s:5.5,ax:.5,ay:-.92},{t:'tuft',c:'#f6e8cc',s:5,single:true,ay:-.97}],mask:{c:'#f4e6cc',w:.5,h:.3,y:.45},eyes:'sleepy',mouth:'smile',my:.5,ey:-.08},
+{n:'Hogan',c:'#8a6a58',rx:26,ry:23,ears:[{t:'point',c:'#7a5a48',s:4.4,ax:.7,ay:-.85},{t:'tuft',c:'#5a3e30',s:4.4,single:true,ay:-.97}],mask:{c:'#a88672',w:.6,h:.4,y:.35},mouth:'tusks',my:.38,ey:-.15,whisk:'#5a3e30'},
+{n:'Spotty',c:'#e8b868',rx:21,ry:27,spots:{c:'#4a3424',n:12,r:1.5},ears:[{t:'round',c:'#d9a050',s:4,ax:.72,ay:-.85}],mouth:'cat',my:.3,ey:-.1,belly:'#f8e4bc',tail:{t:'long',c:'#e8b868'},whisk:'#6a4a30'},
+{n:'Soot',c:'#34323c',rx:22,ry:25,ears:[{t:'point',c:'#34323c',s:7,ax:.62,ay:-.86}],eyes:'sparkle',ec:'#f2d84a',es:2.1,mouth:'tiny',mc:'#f4a0b0',whisk:'#cfc8d8',ey:-.08,tail:{t:'curl',c:'#34323c'},cheeks:false},
+{n:'Bengal',c:'#f0963a',rx:24,ry:25,tiger:'#3a2a20',ears:[{t:'round',c:'#f0963a',c2:'#fbeed6',s:5,ax:.72,ay:-.82}],mask:{c:'#fbeed6',w:.6,h:.4,y:.38},mouth:'nose',mc:'#e8808a',my:.34,ey:-.1,whisk:'#3a2a20',tail:{t:'long',c:'#f0963a'}},
+{n:'Tufts',c:'#c8a67a',rx:23,ry:24,fuzz:.07,ears:[{t:'point',c:'#c8a67a',s:6.5,ax:.62,ay:-.86},{t:'tuft',c:'#2a2420',s:3,ax:.66,ay:-1.12}],mask:{c:'#f4e8d0',w:.6,h:.4,y:.38},mouth:'nose',my:.34,ey:-.1,whisk:'#6a4a30',tail:{t:'puff',c:'#c8a67a'}},
+{n:'Giggles',c:'#bfa070',rx:24,ry:24,spots:{c:'#6a4c30',n:7,r:1.8},ears:[{t:'round',c:'#8a6a48',s:5.5,ax:.72,ay:-.82}],mask:{c:'#4a3a2c',w:.5,h:.36,y:.38},mouth:'grin',mc:'#5a1f2a',mw:.8,my:.4,ey:-.1},
+{n:'Slinky',c:'#d4b890',rx:18,ry:29,mask:{c:'#4a3a2c',w:.82,h:.2,y:-.12},ears:[{t:'round',c:'#b8966a',s:4,ax:.7,ay:-.85}],mouth:'nose',mc:'#c88a8a',my:.3,ey:-.12,eyes:'big',es:1.4,tail:{t:'long',c:'#6a5238'},belly:'#f2e4cc'},
+{n:'Chippy',c:'#c68a4c',rx:22,ry:23,tiger:'#5a3a24',ears:[{t:'round',c:'#b27a3c',s:4.4,ax:.7,ay:-.82}],mouth:'teeth',my:.3,ey:-.1,cheek:'#e8a060',tail:{t:'bushy',c:'#c68a4c'}},
+{n:'Nutkin',c:'#9a9aa6',rx:20,ry:25,ears:[{t:'tuft',c:'#7e7e8a',s:3.4,ax:.6,ay:-1}],belly:'#e8e4ec',mouth:'teeth',my:.3,ey:-.1,tail:{t:'bushy',c:'#9a9aa6',c2:'#e8e4ec'},hands:'#b8b4c0'},
+{n:'Peanut',c:'#e8c8a0',rx:27,ry:21,spots:{c:'#b27a4c',n:4,r:5},ears:[{t:'floppy',c:'#c8996a',s:5.5,ax:.7,ay:-.7}],mouth:'teeth',my:.28,ey:-.1},
+{n:'Chinny',c:'#b8b6c2',rx:23,ry:24,fuzz:.08,ears:[{t:'round',c:'#a4a2b0',c2:'#f0c8d0',s:8,ax:.78,ay:-.78}],mouth:'nose',mc:'#f0a0b0',my:.28,ey:-.1,belly:'#f4f2f8',whisk:'#8a8894'},
+{n:'Quill',c:'#9a7a5a',rx:24,ry:22,back:{c:'#4a403a',fur:true,w:1.35,h:1.2,y:-.12},mask:{c:'#d8c4a4',w:.6,h:.55,y:.25},mouth:'nose',mc:K,my:.34,ey:-.02,es:2.2,cheeks:false},
+{n:'Possum',c:'#bdb8bc',rx:22,ry:25,mask:{c:'#f6f2f4',w:.7,h:.55,y:.1},ears:[{t:'round',c:'#3a3640',c2:'#f0b8c4',s:5.5,ax:.72,ay:-.8}],mouth:'nose',mc:'#f0889c',my:.35,eyes:'big',es:1.3,tail:{t:'long',c:'#f0b8c4'}},
+{n:'Wobble',c:'#8a7a6a',rx:27,ry:22,ears:[{t:'round',c:'#7a6a5a',s:4,ax:.7,ay:-.85}],mask:{c:'#a39484',w:.5,h:.35,y:.38},mouth:'nose',mc:K,my:.4,ey:-.15,es:1.8,cheeks:false},
+{n:'Barkley',c:'#9a7658',rx:22,ry:27,whisk:'#3a2c1e',eyes:'big',es:1.7,ey:-.15,mouth:'nose',mc:K,my:.3,feet:'#7e5c42',belly:'#c4a07e',bellyS:[.6,.6,.45]},
+{n:'Mana',c:'#8e9aa8',rx:27,ry:22,tail:{t:'paddle',c:'#7c8896'},es:1.5,ey:-.1,mouth:'nose',mc:'#6c7886',my:.3,whisk:'#4a525c'},
+{n:'Narly',c:'#8ab0d4',rx:23,ry:26,ears:[{t:'cone',c:'#f4ecd8',c2:'#d8c8a0',s:5.4,single:true,ay:-.97}],belly:'#e8f2fa',bellyS:[.7,.55,.45],spots:{c:'#6c92b8',n:6},mouth:'smile',my:.3,ey:-.1,tail:{t:'fin',c:'#6c92b8'}},
+{n:'Orky',c:'#2e3040',rx:26,ry:25,mask:{c:'#fbfbfb',w:.7,h:.45,y:.5},ears:[{t:'fin',c:'#2e3040',s:7,single:true,ay:-.92}],ec:'#f6eedd',mouth:'smile',my:.5,ey:-.15,tail:{t:'fin',c:'#2e3040'},cheeks:false},
+{n:'Bell',c:'#f4f6f8',rx:26,ry:24,mouth:'smile',my:.32,ey:-.08,cheek:'#f4b8c4',tail:{t:'fin',c:'#dfe6ec'},ears:[{t:'round',c:'#f4f6f8',s:5,single:true,ay:-.95}]},
+{n:'Frost',c:'#f4f8fb',rx:22,ry:23,fuzz:.09,ears:[{t:'round',c:'#e4ecf2',c2:'#f4c8d0',s:5.4,ax:.7,ay:-.82}],mouth:'nose',my:.3,ey:-.08,eyes:'sparkle',es:2,tail:{t:'bushy',c:'#f4f8fb'}},
+{n:'Fennie',c:'#f0d0a0',rx:20,ry:23,ears:[{t:'point',c:'#e8b880',s:11,ax:.55,ay:-.78}],mouth:'nose',my:.32,ey:-.08,eyes:'big',es:1.7,tail:{t:'bushy',c:'#f0d0a0',c2:'#6a4a30'},belly:'#fbf0dc'},
+{n:'Slurp',c:'#8a8470',rx:25,ry:23,mouth:'snout',mc:'#a89f88',my:.3,ey:-.2,es:1.8,tail:{t:'bushy',c:'#6a6454'},mask:{c:'#d4c8a8',w:.3,h:.9,y:0}},
+{n:'Gazza',c:'#d8a470',rx:19,ry:28,ears:[{t:'side',c:'#c48c58',s:5,ax:.92,ay:-.5},{t:'horn',c:'#5a4a3a',s:5,ax:.42,ay:-.95}],belly:'#faf0dc',bellyS:[.5,.55,.5],mouth:'nose',mc:K,my:.35,ey:-.1,eyes:'sparkle',es:2,cheeks:false,tail:{t:'puff',c:'#fbf5e8'}},
+{n:'Yakkity',c:'#4a3a32',rx:25,ry:24,fuzz:.09,ears:[{t:'horn',c:'#e8ddb8',s:6,ax:.7,ay:-.7}],mask:{c:'#6a5448',w:.5,h:.4,y:.4},mouth:'nose',mc:'#b88a8a',my:.4,ey:-.1,ec:'#f6eedd'},
+{n:'Domino',c:'#fbfbfb',rx:24,ry:25,spots:{c:'#2a2630',n:9,r:2.4},ears:[{t:'floppy',c:'#2a2630',s:8,ax:.78,ay:-.65}],mouth:'tongue',my:.24,ey:-.12,tail:{t:'curl',c:'#fbfbfb'}},
+{n:'Gumleaf',c:'#9aa0a8',rx:25,ry:24,fuzz:.06,ears:[{t:'round',c:'#b8bdc4',c2:'#f4f4f6',s:8.5,ax:.8,ay:-.72}],mouth:'pig',mc:'#3a3640',my:.2,ey:-.1,belly:'#d8dce0'},
+{n:'Pukeko',c:'#3a46a8',rx:20,ry:25,mask:{c:'#e8403a',w:.4,h:.22,y:-.72},mouth:'beak',mc:'#e8403a',my:0,ey:-.25,feet:'#e8603a',tail:{t:'puff',c:'#fbfbfb'},belly:'#6a78d0',bellyS:[.65,.55,.45]},
+{n:'Tui',c:'#243a50',rx:20,ry:26,mask:{c:'#fbfbfb',w:.28,h:.2,y:.62},belly:'#3a7a70',bellyS:[.6,.5,.5],mouth:'beak',mc:'#5a5a64',ec:'#f6eedd',my:.1,ey:-.2,feet:'#4a3a2a',arms:'#1f3042',cheeks:false},
+{n:'Kea',c:'#7a8a4a',rx:21,ry:26,arms:'#e8742a',armL:[4,10],mouth:'hook',mc:'#4a4438',my:.1,ey:-.2,es:2,feet:'#6a5a44',belly:'#9aa860',cheeks:false},
+{n:'Fantail',c:'#6a5a4a',rx:18,ry:23,belly:'#f0e4cc',bellyS:[.7,.6,.45],back:{c:'#8a7a68',fan:true,dots:'#fbf6ec',w:1.4,h:1.0,y:-.2},mouth:'beak',mc:'#4a3a2a',my:.1,ey:-.2,feet:'#4a3a2a'},
+{n:'Ruru',c:'#7a5a3a',rx:22,ry:25,spots:{c:'#f0e0c0',n:9,r:1.2},mask:{c:'#d8bc8c',w:.8,h:.45,y:-.1},eyes:'sparkle',ec:'#f2c030',es:2.3,ey:-.12,mouth:'beak',mc:'#4a3a2a',my:.12,cheeks:false,feet:'#5a4a38'},
+{n:'Kakapo',c:'#8ab04a',rx:25,ry:24,fuzz:.05,spots:{c:'#5e8a30',n:10},mask:{c:'#c8d890',w:.8,h:.5,y:0},ey:-.1,mouth:'beak',mc:'#e8dca8',my:.2,feet:'#9a8a68'},
+{n:'Takahe',c:'#2f5aa8',rx:24,ry:24,back:{c:'#5a8a48',w:1.05,h:.9,y:-.1},belly:'#3a78c8',mouth:'beak',mc:'#e8403a',my:.15,ey:-.15,feet:'#e8403a'},
+{n:'Weka',c:'#8a5a30',rx:22,ry:23,tiger:'#4a2e18',mouth:'beak',mc:'#c8a070',my:.12,ey:-.15,feet:'#c8845a',arms:'#7a4e28'},
+{n:'Hoiho',c:'#6a6a78',rx:20,ry:27,belly:'#fbf8f0',bellyS:[.72,.65,.4],mask:{c:'#f2d84a',w:.95,h:.15,y:-.3},mouth:'beak',mc:'#e8a040',my:.1,ey:-.2,feet:'#f0b0a0',arms:'#5a5a68'},
+{n:'Hum',c:'#38b88a',rx:17,ry:24,arms:'#5ad0a8',armL:[8,5],armY:-.2,mouth:'longbeak',mc:'#3a3a40',my:.1,ey:-.2,mask:{c:'#e8305a',w:.55,h:.25,y:.45}},
+{n:'Caw',c:'#2c2a34',rx:21,ry:25,mouth:'hook',mc:'#8a8a94',my:.1,ec:'#f6eedd',ey:-.2,arms:'#24222c',armL:[4,9],feet:'#4a4a54',cheeks:false},
+{n:'Dove',c:'#f4f2ee',rx:22,ry:24,mouth:'beak',mc:'#e8a8a0',my:.1,ey:-.2,arms:'#e6e2dc',armL:[5,10],feet:'#e8a8a0',tail:{t:'fin',c:'#e6e2dc'}},
+{n:'Gully',c:'#f6f8fa',rx:22,ry:24,mouth:'hook',mc:'#f2b030',my:.12,ey:-.2,arms:'#a8b0b8',armL:[4,10],feet:'#f2b030'},
+{n:'Cardinal',c:'#d8302e',rx:19,ry:25,ears:[{t:'tuft',c:'#d8302e',s:4.4,single:true,ay:-.97}],mask:{c:'#2a2630',w:.55,h:.3,y:.18},mouth:'beak',mc:'#f2a030',my:.16,ey:-.1,ec:'#f6eedd',feet:'#9a6a4a'},
+{n:'Pelly',c:'#f4f2ea',rx:23,ry:26,mouth:'bigbeak',mc:'#f2b84a',mc2:'#e8803a',my:.15,ey:-.25,feet:'#f2b84a',arms:'#e6e2d6'},
+{n:'Kooky',c:'#8a6a4a',rx:22,ry:25,mask:{c:'#f4ecd8',w:.85,h:.55,y:0},ears:[{t:'tuft',c:'#6a4a30',s:4,single:true,ay:-.97}],mouth:'bigbeak',mc:'#4a4036',mc2:'#e8d8b0',my:.2,ey:-.12,arms:'#4a7a9a',feet:'#8a6a4a'},
+{n:'Gracie',c:'#fbfbfc',rx:21,ry:28,mouth:'beak',mc:'#f08a3a',my:.05,ey:-.28,arms:'#e8ecf0',armL:[5,10],feet:'#2a2a32'},
+{n:'Honker',c:'#c8c0b4',rx:22,ry:26,belly:'#f6f2ea',bellyS:[.7,.6,.45],mask:{c:'#2a2630',w:.6,h:.35,y:-.2},ec:'#f6eedd',mouth:'beak',mc:'#f08a3a',my:.12,ey:-.2,feet:'#f08a3a'},
+{n:'Mallard',c:'#9a9aa2',rx:25,ry:24,mask:{c:'#1e8a5a',w:.7,h:.38,y:-.45},mouth:'duck',mc:'#f2d03a',my:.2,ey:-.38,feet:'#f08a3a',belly:'#e8e4d8'},
+{n:'Henny',c:'#c8783a',rx:23,ry:25,fuzz:.05,ears:[{t:'tuft',c:'#e03a3a',s:4,single:true,ay:-.97}],mouth:'beak',mc:'#f2b030',my:.1,ey:-.2,beard:'#e03a3a',tail:{t:'bushy',c:'#8a4a22'},belly:'#e8a868'},
+{n:'Neddy',c:'#f2c04a',rx:17,ry:29,spots:{c:'#d89a2a',n:7,r:1.8},mouth:'snout',mc:'#f2c04a',my:.3,ey:-.2,ears:[{t:'fin',c:'#d89a2a',s:5,single:true,ay:-.92}],tail:{t:'curl',c:'#f2c04a'},eyes:'big',es:1.7},
+{n:'Angel',c:'#e8d870',rx:21,ry:28,shape:1.8,bands:{c:'#3a3a48',n:2,y0:-.5,step:.55,h:.12},ears:[{t:'fin',c:'#e8c040',s:6,single:true,ay:-.92}],tail:{t:'fin',c:'#e8c040'},eyes:'big',es:1.7,ey:-.12,mouth:'tiny',my:.3},
+{n:'Pincer',c:'#d8402a',rx:22,ry:26,ears:[{t:'antenna',c:'#d8402a',s:6,ax:.4,ay:-.95}],arms:'#d8402a',armL:[7,7],armY:.05,eyes:'big',es:1.7,ey:-.15,mouth:'smile',my:.3,legs:{t:'spider',c:'#d8402a'},tail:{t:'fin',c:'#c03020'}},
+{n:'Clammy',c:'#f0b8c8',rx:27,ry:21,back:{c:'#e8a8bc',hex:true,w:1.1,h:1.05,y:-.2},eyes:'big',es:1.7,ey:0,mouth:'smile',my:.35},
+{n:'Ray',c:'#7a8aa8',rx:30,ry:17,shape:1.9,spots:{c:'#5a6a88',n:6},eyes:'big',es:1.6,ey:-.15,mouth:'smile',my:.35,tail:{t:'long',c:'#7a8aa8'},belly:'#d8e0ec',bellyS:[.5,.4,.5]},
+{n:'Glow',c:'#4a3a6a',rx:25,ry:24,ears:[{t:'antenna',c:'#f8f060',s:6,single:true,ay:-.97}],eyes:'big',es:1.7,mouth:'zig',mw:1.3,my:.38,ey:-.1,tail:{t:'fin',c:'#3a2c58'},cheeks:false},
+{n:'Urchin',c:'#7a4a9a',rx:21,ry:21,back:{c:'#5a3478',fur:true,w:1.45,h:1.4,y:-.2},eyes:'big',es:1.7,mouth:'tiny',my:.3},
+{n:'Treefrog',c:'#58c25a',rx:23,ry:22,belly:'#f4f0a8',eyes:'big',es:2.2,eg:.5,ey:-.5,mouth:'smile',mw:2.2,my:.15,feet:'#f2803a'},
+{n:'Sally',c:'#f08a3a',rx:20,ry:25,spots:{c:'#2a2630',n:7,r:2},eyes:'big',es:1.7,mouth:'smile',tail:{t:'lizard',c:'#f08a3a'},feet:'#f08a3a'},
+{n:'Iggy',c:'#78b84a',rx:22,ry:25,ears:[{t:'point',c:'#5a9a34',s:3.6,single:true,ay:-.95,ox:-.25},{t:'point',c:'#5a9a34',s:3.6,single:true,ay:-.98},{t:'point',c:'#5a9a34',s:3.6,single:true,ay:-.95,ox:.25}],eyes:'sleepy',mouth:'smile',my:.3,tail:{t:'lizard',c:'#78b84a'},beard:'#5a9a34'},
+{n:'Frill',c:'#c89a58',rx:20,ry:24,back:{c:'#e8803a',w:1.6,h:1.1,y:-.1},mouth:'grin',mw:.8,my:.3,tail:{t:'lizard',c:'#c89a58'}},
+{n:'Tuatara',c:'#8a9a5a',rx:23,ry:24,ears:[{t:'point',c:'#6a7a3e',s:3.2,single:true,ay:-.95,ox:-.2},{t:'point',c:'#6a7a3e',s:3.2,single:true,ay:-.98},{t:'point',c:'#6a7a3e',s:3.2,single:true,ay:-.95,ox:.2}],spots:{c:'#6a7a3e',n:8,r:1.6},mouth:'smile',tail:{t:'lizard',c:'#8a9a5a'}},
+{n:'Weta',c:'#a87a48',rx:22,ry:23,ears:[{t:'antenna',c:'#a87a48',s:7,ax:.5,ay:-.92}],legs:{t:'spider',c:'#8a5e34'},bands:{c:'#8a5e34',n:3,y0:-.2,step:.3,h:.08},eyes:'big',es:1.6,mouth:'smile',my:.3},
+{n:'Chirp',c:'#6a9a3a',rx:19,ry:26,ears:[{t:'antenna',c:'#6a9a3a',s:7,ax:.5,ay:-.95}],arms:'#4e7a28',armL:[3.4,10],eyes:'big',es:1.6,ey:-.15,mouth:'smile',my:.25},
+{n:'Beetle',c:'#2f6a5a',rx:24,ry:23,spots:{c:'#4a8a78',n:5,r:1.6},ears:[{t:'horn',c:'#1e3a32',s:5,single:true,ay:-.97}],ec:'#f6eedd',es:1.8,mouth:'tiny',mc:'#f4b8c0',legs:{t:'spider',c:'#1e3a32'},cheeks:false},
+{n:'Dusk',c:'#c8b090',rx:15,ry:26,arms:'#a8896a',armL:[10,11],armY:-.1,ears:[{t:'leaf',c:'#a8896a',s:3.4,ax:.4,ay:-.95}],eyes:'big',es:1.6,ey:-.25,mouth:'tiny',my:.1},
+{n:'Mantis',c:'#9ad048',rx:17,ry:29,arms:'#7ab030',armL:[3,10],armY:.05,ears:[{t:'antenna',c:'#9ad048',s:5,ax:.4,ay:-.95}],eyes:'big',es:2,ey:-.35,eg:.5,mouth:'smile',my:.1},
+{n:'Bumble',c:'#f2c030',rx:26,ry:23,fuzz:.1,bands:{c:'#2a2630',n:1,y0:.05,step:.5,h:.35},ears:[{t:'antenna',c:'#2a2630',s:4,ax:.4,ay:-.95}],arms:'#d8ecf6',armL:[7,8],armY:-.1,mouth:'smile',my:.1,ey:-.15},
+{n:'Roly',c:'#8a8a98',rx:25,ry:22,bands:{c:'#6a6a78',n:4,y0:-.6,step:.3,h:.1},eyes:'big',es:1.7,ey:-.1,mouth:'smile',my:.3,ears:[{t:'antenna',c:'#6a6a78',s:3.6,ax:.4,ay:-.95}]},
+{n:'Zig',c:'#58b8f0',rx:20,ry:26,shape:1.7,ears:[{t:'antenna',c:'#f2e060',s:4.4,ax:.4,ay:-.95}],eyes:'cyclops',es:2,ey:-.1,mouth:'zig',mw:.8,my:.4,cheeks:false},
+{n:'Floop',c:'#f48ac8',rx:23,ry:23,ears:[{t:'antenna',c:'#7ad0f0',s:4.4,ax:.2,ay:-.97},{t:'antenna',c:'#f2e060',s:4.4,ax:.55,ay:-.92}],eyes:'three',es:1.7,ey:-.1,mouth:'smile',my:.28},
+{n:'Bloop',c:'#4a8af0',rx:26,ry:21,shape:2.5,legs:{t:'wave',n:5,c:'#4a8af0'},eyes:'four',ec:'#f6eedd',es:1.6,eg:.4,ey:-.15,mouth:'smile',my:.3,cheeks:false,spots:{c:'#7aaaf8',n:6}},
+{n:'Twinkle',c:'#f8d848',rx:25,ry:25,shape:1.25,spots:{c:'#f2b830',n:5,r:1.4},eyes:'sparkle',es:2.1,ey:-.05,mouth:'smile',my:.25,cheek:'#f4a070',wob:.01},
+{n:'Gadget',c:'#d8d0c0',rx:21,ry:25,shape:3.4,ears:[{t:'antenna',c:'#3aa0e0',s:4.2,single:true,ay:-.97}],glasses:'#2a2630',es:1.5,ey:-.08,mouth:'zig',mw:.7,my:.42,arms:'#b8b0a0',cheeks:false},
+{n:'Sparky',c:'#48c8d8',rx:23,ry:22,shape:3.2,ears:[{t:'antenna',c:'#f2c030',s:4,ax:.5,ay:-.95}],eyes:'sparkle',es:2,ey:-.1,mouth:'grin',mc:'#1e5a6a',mw:.8,my:.3,spots:{c:'#2aa0b0',n:4,r:1.3},feet:'#2aa0b0'},
+{n:'Cosmo',c:'#f4d0b0',rx:20,ry:24,hat:{t:'helmet',c:'#e8eff6'},es:2,ey:-.08,mouth:'smile',my:.3},
+{n:'Rover',c:'#e0b878',rx:25,ry:21,shape:3,ears:[{t:'antenna',c:'#e8503a',s:4,ax:.3,ay:-.96}],eyes:'big',es:1.8,ey:-.1,mouth:'tiny',my:.38,feet:'#4a4a52',arms:'#a8884e',armL:[3,7],spots:{c:'#c09858',n:5,r:1.4}},
+{n:'Meteor',c:'#7a6a60',rx:25,ry:24,shape:2.6,spots:{c:'#5a4c44',n:9,r:2.4},tail:{t:'bushy',c:'#f08a3a',c2:'#f8d048'},es:2,mouth:'grin',mc:'#3a2a24',mw:.8,my:.3},
+{n:'Martian',c:'#e8603a',rx:21,ry:27,ears:[{t:'antenna',c:'#f2c030',s:4.4,ax:.4,ay:-.95}],eyes:'big',es:2,eg:.42,ey:-.2,mouth:'tiny',my:.38,cheeks:false,arms:'#d04a2a'},
+{n:'Jovi',c:'#e8b888',rx:26,ry:26,bands:{c:'#c8905c',n:4,y0:-.6,step:.3,h:.12},spots:{c:'#d85a3a',n:1,r:4},eyes:'big',es:1.8,ey:-.05,mouth:'smile',my:.3},
+{n:'Boing',c:'#b8e86a',rx:20,ry:25,ears:[{t:'stalk',c:'#b8e86a',s:5,single:true,ay:-.95}],eyes:'none',mouth:'smile',my:.25,arms:'#a0d050',armL:[3.4,8]},
+{n:'Daisy',c:'#f8d848',rx:20,ry:20,back:{c:'#fbfbfb',petals:true,n:10,d:1.3,pr:.42},es:2,ey:-.05,mouth:'smile',my:.28},
+{n:'Sunflower',c:'#6a4a2a',rx:18,ry:18,back:{c:'#f6c828',petals:true,n:14,d:1.3,pr:.36},ec:'#f6eedd',es:2,ey:-.05,mouth:'tiny',mc:'#f4b8a0',my:.3,cheeks:false},
+{n:'Leafy',c:'#7cc850',rx:20,ry:27,shape:1.7,ears:[{t:'leaf',c:'#58a838',s:5.5,ax:.3,ay:-.9}],mouth:'smile',my:.28,belly:'#a8e078',bellyS:[.1,.8,.3]},
+{n:'Berry',c:'#e8344a',rx:22,ry:24,shape:1.9,spots:{c:'#f8e060',n:12,r:.9},hat:{t:'sprout',c:'#4aa840'},ey:-.05,mouth:'smile',my:.28,cheek:'#f48098'},
+{n:'Melon',c:'#e8586a',rx:26,ry:22,bands:{c:'#4a9a48',n:1,y0:.55,step:1,h:.6},spots:{c:'#2a2630',n:6,r:1.1},ey:-.2,mouth:'smile',my:.2},
+{n:'Zest',c:'#f8e048',rx:25,ry:20,shape:1.9,ears:[{t:'leaf',c:'#5aa840',s:4,single:true,ay:-.9}],eyes:'sparkle',es:2,mouth:'grin',mw:.8,mc:'#8a6a1a',my:.3},
+{n:'Carrot',c:'#f08a2a',rx:17,ry:29,shape:1.6,bands:{c:'#d86e1a',n:4,y0:-.4,step:.3,h:.07},hat:{t:'sprout',c:'#5ab048'},ey:-.1,mouth:'smile',my:.2},
+{n:'Peapod',c:'#7ac648',rx:28,ry:18,shape:2,spots:{c:'#a8e070',n:4,r:5},eyes:'big',es:1.5,ey:-.1,mouth:'smile',my:.3},
+{n:'Avo',c:'#5a8a3a',rx:20,ry:27,shape:1.8,belly:'#d8e898',bellyS:[.78,.8,.1],mask:{c:'#8a5a30',w:.28,h:.2,y:.4},ey:-.35,mouth:'smile',my:-.05},
+{n:'Pina',c:'#f2c838',rx:22,ry:25,tiger:'#c89a1a',hat:{t:'sprout',c:'#4aa040'},ey:-.1,mouth:'smile',my:.3},
+{n:'Cheddar',c:'#f8d048',rx:26,ry:21,shape:3,spots:{c:'#e0aa20',n:6,r:2.6},ey:-.1,mouth:'smile',my:.3},
+{n:'Mellow',c:'#fbf4f0',rx:22,ry:23,shape:3.4,eyes:'closed',ey:-.05,mouth:'smile',my:.28,cheek:'#f8b8c0'},
+{n:'Toasty',c:'#e8c080',rx:23,ry:25,shape:3.4,back:{c:'#b8864a',w:1.08,h:1.06,y:0},ears:[{t:'round',c:'#b8864a',s:7,ax:.6,ay:-.95}],ey:-.05,mouth:'smile',my:.3},
+{n:'Pop',c:'#fbf2d0',rx:23,ry:22,fuzz:.1,ears:[{t:'tuft',c:'#f8e8a8',s:4.4,single:true,ay:-.95,ox:-.4},{t:'tuft',c:'#f8e8a8',s:4,single:true,ay:-1,ox:.35}],eyes:'sparkle',es:2,mouth:'grin',mw:.8,mc:'#9a5a2a',my:.3},
+{n:'Teapot',c:'#6ab0d8',rx:24,ry:22,ears:[{t:'round',c:'#4a90b8',s:4,single:true,ay:-.97}],tail:{t:'curl',c:'#6ab0d8'},mouth:'smile',spots:{c:'#fbfbfb',n:5,r:1.8},ey:-.1},
+{n:'Mugsy',c:'#e8503a',rx:21,ry:23,shape:3.2,tail:{t:'curl',c:'#e8503a'},bands:{c:'#fbfbfb',n:1,y0:-.8,step:1,h:.12},mouth:'smile',my:.28},
+{n:'Flake',c:'#d0ecfa',rx:22,ry:24,shape:1.5,ears:[{t:'cone',c:'#b8e0f4',s:3.4,single:true,ay:-.95,ox:-.3},{t:'cone',c:'#b8e0f4',s:3.4,single:true,ay:-.95,ox:.3}],eyes:'sparkle',es:2,mouth:'smile',my:.3,cheek:'#f4b8d0'},
+{n:'Sol',c:'#f8d03a',rx:20,ry:20,back:{c:'#f2a22a',fur:true,w:1.42,h:1.42,y:-.3},eyes:'sparkle',es:2,mouth:'grin',mw:.7,mc:'#8a3a1a',my:.3}
+];
+const NB2=L.length;L.push(...NEW2.map((o,i)=>Object.assign({},DEF,o,{seed:NB2+i+1})));
+for(let i=L.length-1;i>=0;i--)if(L[i].hide||['Hazel','Merlo','Pester'].includes(L[i].n))L.splice(i,1);
+const B1=35,B2=L.length-100;
 
 /* ---------- state ---------- */
 const S=L.map((s,i)=>({ph:i*1.37,hop:0,lx:0,ly:0,next:3+Math.random()*12,set:new Set(),palN:-1,pal:null,cache:null,pc:null,pf:-1}));
@@ -498,7 +606,7 @@ function blip(i){try{ac=ac||new(window.AudioContext||window.webkitAudioContext)(
 cv.addEventListener('pointerdown',e=>{
   const b=cv.getBoundingClientRect(),x=e.clientX-b.left,y=e.clientY-b.top;
   const i=Math.floor(y/CH)*COLS+Math.floor(x/cs);
-  if(i>=0&&i<L.length){S[i].hop=1;blip(i);nameEl.textContent='#'+(i+1)+' '+L[i].n+(i>=35?' (new)':'')}
+  if(i>=0&&i<L.length){S[i].hop=1;blip(i);nameEl.textContent='#'+(i+1)+' '+L[i].n+(i>=B2?' (batch 2)':i>=B1?' (batch 1)':'')}
 });
 modeBtn.addEventListener('click',()=>{
   PIX=!PIX;document.body.classList.toggle('pix',PIX);
@@ -536,8 +644,8 @@ function loop(ms){
     }
   }
   cx.textAlign='center';cx.textBaseline='middle';cx.font=(PIX?'bold ':'')+Math.round(cs*.1)+'px '+(PIX?'"Courier New",monospace':'"Patrick Hand","Comic Sans MS","Chalkboard SE",cursive');
-  for(let i=0;i<L.length;i++){const x=(i%COLS+.5)*cs,y=Math.floor(i/COLS)*CH+CH-cs*.07;cx.fillStyle=i>=35?'#b3402a':'#7a6a58';cx.fillText((i+1)+'. '+L[i].n,x,y)}
-  cx.strokeStyle='rgba(58,44,30,.25)';cx.setLineDash([6,6]);cx.lineWidth=1.5;{const y=Math.ceil(35/COLS)*CH;cx.beginPath();cx.moveTo(8,y);cx.lineTo(W-8,y);cx.stroke()}cx.setLineDash([]);
+  for(let i=0;i<L.length;i++){const x=(i%COLS+.5)*cs,y=Math.floor(i/COLS)*CH+CH-cs*.07;cx.fillStyle=i>=B2?'#1f6f8a':i>=B1?'#b3402a':'#7a6a58';cx.fillText((i+1)+'. '+L[i].n,x,y)}
+  cx.strokeStyle='rgba(58,44,30,.25)';cx.setLineDash([6,6]);cx.lineWidth=1.5;[B1,B2].forEach(b=>{const y=Math.ceil(b/COLS)*CH;cx.beginPath();cx.moveTo(8,y);cx.lineTo(W-8,y);cx.stroke()});cx.setLineDash([]);
   requestAnimationFrame(loop);
 }
 requestAnimationFrame(loop);
