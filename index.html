@@ -95,7 +95,7 @@ body.pix #pkpts button{border-radius:0}
   <div class="row"><button id="rmDef">Reset to default</button><span class="sp"></span><button id="rmClose">Close</button></div>
 </div></div>
 
-<div id="pick" hidden><canvas id="pk"></canvas><div id="pkpts" hidden><button id="pkM">−</button><span id="pkS">0</span><button id="pkP" class="go">+</button></div><div id="pkb"><button id="pkAgain" class="go">Pick again</button><button id="pkClose">Close</button></div></div>
+<div id="pick" hidden><canvas id="pk"></canvas><div id="pkpts" hidden><button id="pkM">−</button><span id="pkS">0</span><button id="pkP" class="go">+</button></div><div id="pkb"><button id="pkAgain" class="go">Pick again</button><button id="pkNR">No repeats: OFF</button><button id="pkClose">Close</button></div></div>
 <script>
 (()=>{
 const RID=new URLSearchParams(location.search).get('remote');
@@ -1672,9 +1672,18 @@ $('cImp').addEventListener('change',e=>{
 const pkc=$('pk'),pg=pkc.getContext('2d');let pick=null;
 function startPick(){
   if(!D.students.length){toast('Add your class first');return}
-  const fin=D.students[Math.floor(Math.random()*D.students.length)];
-  pick={phase:'cycle',cur:D.students[0],fin,interval:.06,next:0,conf:[],nextHop:0};$('pick').hidden=false;$('pkpts').hidden=true;
+  let pool=D.students;
+  if(D.pickNR){
+    const had=(D.picked=(D.picked||[]).filter(id=>stuById(id)));
+    pool=D.students.filter(q=>!had.includes(q.id));
+    if(!pool.length){D.picked=[];pool=D.students;toast('Everyone has been picked - starting a new round!')}
+  }
+  const fin=pool[Math.floor(Math.random()*pool.length)];
+  if(D.pickNR){(D.picked=D.picked||[]).push(fin.id);save()}
+  pick={phase:'cycle',cur:D.students[0],fin,interval:.06,next:0,conf:[],nextHop:0};$('pick').hidden=false;$('pkpts').hidden=true;pkNRUI();
 }
+function pkNRUI(){const b=$('pkNR'),left=D.pickNR?D.students.filter(q=>!(D.picked||[]).includes(q.id)).length:0;b.textContent=D.pickNR?'No repeats: ON ('+left+' left)':'No repeats: OFF';b.classList.toggle('go',!!D.pickNR)}
+$('pkNR').addEventListener('click',()=>{D.pickNR=!D.pickNR;D.picked=[];save();pkNRUI()});
 function endPick(){pick=null;$('pick').hidden=true;$('pkpts').hidden=true}
 $('pkM').addEventListener('click',()=>{if(pick&&pick.phase==='done')ptAdd(pick.fin.id,-1)});
 $('pkP').addEventListener('click',()=>{if(pick&&pick.phase==='done')ptAdd(pick.fin.id,1)});
