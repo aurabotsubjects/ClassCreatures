@@ -914,11 +914,30 @@ function shuffleOrder(){if(!D.students.length)return;D.order=shuffle(D.students.
 function divide(n){
   const N=D.students.length;if(!N){toast('Add your class first');return}
   n=clamp(Math.floor(n)||1,1,N);D.gsize=n;
-  const ids=shuffle(D.students.map(s=>s.id)),gr=[];
-  const full=Math.floor(N/n);
-  for(let i=0;i<full;i++)gr.push({ids:ids.slice(i*n,(i+1)*n),left:false});
-  if(N%n)gr.push({ids:ids.slice(full*n),left:true});
+  D.absent=(D.absent||[]).filter(id=>stuById(id));
+  const here=D.students.filter(q=>!D.absent.includes(q.id)).map(q=>q.id),M=here.length;
+  const ids=shuffle(here),gr=[];
+  const full=Math.floor(M/Math.min(n,Math.max(M,1)));
+  const nn=Math.min(n,Math.max(M,1));
+  for(let i=0;i<full&&M;i++)gr.push({ids:ids.slice(i*nn,(i+1)*nn),left:false});
+  const rest=(M%nn?ids.slice(full*nn):[]).concat(D.absent);
+  if(rest.length)gr.push({ids:rest,left:true});
   D.groups=gr;save();invalidate(true);buildSub();
+}
+function toggleAbsent(id){
+  if(!D.groups)return;
+  D.absent=(D.absent||[]).filter(i=>stuById(i));
+  const stu=stuById(id);if(!stu)return;
+  if(D.absent.includes(id)){D.absent=D.absent.filter(i=>i!==id);toast(stu.name+' is back - they will be sorted next time you press Divide')}
+  else{
+    D.absent.push(id);
+    D.groups.forEach(g=>{g.ids=g.ids.filter(i=>i!==id)});
+    let lf=D.groups.find(g=>g.left);if(!lf){lf={ids:[],left:true};D.groups.push(lf)}
+    lf.ids.push(id);
+    D.groups=D.groups.filter(g=>g.ids.length);
+    toast(stu.name+' marked absent')
+  }
+  save();invalidate();buildSub();
 }
 function chooseDesks(){
   const keys=[];D.desks.forEach(d=>{for(let i=0;i<d.n;i++)keys.push(d.id+':'+i)});
@@ -1316,7 +1335,13 @@ function layGroups(){
     x+=w+12;rowMax=Math.max(rowMax,h);
   });
   const H=Math.max(260,y+rowMax+16);
-  return{W:AW,H,items,bg:g=>{
+  return{W:AW,H,items,over:g=>{
+    const ab=D.absent||[];
+    for(const id of ab){const q=stuById(id);if(!q||!(D.groups||[]).some(gg=>gg.ids.includes(id)))continue;const st=S[q.ch];if(!st||!st.on)continue;
+      const cx=st.x,cy=st.y-st.k*36,r=st.k*26;g.lineCap='round';
+      g.beginPath();g.moveTo(cx-r,cy-r);g.lineTo(cx+r,cy+r);g.moveTo(cx+r,cy-r);g.lineTo(cx-r,cy+r);
+      g.strokeStyle=INK;g.lineWidth=st.k*15;g.stroke();g.strokeStyle='#e0392b';g.lineWidth=st.k*9;g.stroke()}
+  },bg:g=>{
     if(!boxes.length){txt(g,'Type a group size below and press Divide',AW/2,H/2,20,INK,AW-20);return}
     for(const b of boxes){
       rr(g,b.x,b.y,b.w,b.h,PIX?0:12);fillS(g,b.left?'#efe3cf':'#fffaf0');
@@ -1577,6 +1602,11 @@ cv.addEventListener('pointerdown',e=>{
       if(many)ptSel=has?ptSel.filter(i=>i!==stu.id):ptSel.concat(stu.id);else ptSel=(has&&ptSel.length===1)?[]:[stu.id];
       st.hop=1;blip(st.ch);invalidate();buildSub();
     }else if(ptSel.length&&!ptMulti){ptSel=[];invalidate();buildSub()}
+    return;
+  }
+  if(st&&view==='groups'){
+    const stu=D.students.find(q=>q.ch===st.ch);
+    if(stu){st.hop=1;blip(st.ch);toggleAbsent(stu.id)}
     return;
   }
   if(st){
